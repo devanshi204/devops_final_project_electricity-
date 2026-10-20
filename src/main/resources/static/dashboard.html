@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Electricity Insights</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7f6;
+            color: #26332d;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: bold;
+            color: #285943;
+        }
+
+        .logout, .action {
+            color: white;
+            background: #285943;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 85%;
+            margin: 50px auto;
+        }
+
+        h1, .card h3 {
+            color: #285943;
+        }
+
+        .subtitle, .card p {
+            color: #65736c;
+        }
+
+        .cards {
+            margin-top: 35px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            flex: 1;
+        }
+
+        .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .actions {
+            margin-top: 35px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">⚡ Electricity Insights</div>
+        <a href="/logout" class="logout">Logout</a>
+    </nav>
+
+    <div class="container">
+
+        <h1>Electricity Dashboard</h1>
+        <p class="subtitle">
+            Understand your electricity usage and manage your monthly consumption.
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Monthly Usage</h3>
+                <p class="value" id="usage">0 units</p>
+            </div>
+
+            <div class="card">
+                <h3>Latest Bill</h3>
+                <p class="value" id="bill">₹ 0.00</p>
+                <p id="month">No bill added yet</p>
+            </div>
+
+            <div class="card">
+                <h3>Usage Analysis</h3>
+                <p id="analysis">Add bills to view your usage.</p>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <a href="/bills.html" class="action">Manage Monthly Bills</a>
+            <a href="/appliances.html" class="action">Manage Appliances</a>
+            <a href="/analysis.html" class="action">Analyse Usage</a>
+        </div>
+
+    </div>
+
+    <script>
+        fetch("/api/bills")
+            .then(response => response.json())
+            .then(bills => {
+                if (bills.length > 0) {
+                    let totalUnits = 0;
+
+                    bills.forEach(bill => {
+                        totalUnits += Number(bill.units || 0);
+                    });
+
+                    let latest = bills.reduce((a, b) =>
+                        Number(a.id) > Number(b.id) ? a : b
+                    );
+
+                    document.getElementById("usage").textContent =
+                        totalUnits + " units";
+
+                    document.getElementById("bill").textContent =
+                        "₹ " + Number(latest.billAmount || 0).toFixed(2);
+
+                    document.getElementById("month").textContent =
+                        latest.month;
+
+                    document.getElementById("analysis").textContent =
+                        bills.length + " bill(s) recorded";
+                }
+            });
+    </script>
+
+</body>
+</html>

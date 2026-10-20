@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Appliances</title>
+</head>
+<body>
+    <h1>Manage Appliances</h1>
+
+    <form id="form">
+        <input id="name" placeholder="Appliance name" required>
+        <input id="power" type="number" min="1"
+               placeholder="Power in watts" required>
+        <input id="hours" type="number" min="0" max="24"
+               step="0.5" placeholder="Hours per day" required>
+        <button type="submit">Add Appliance</button>
+    </form>
+
+    <p>Estimated daily consumption = watts × hours ÷ 1000.</p>
+    <p id="message"></p>
+    <ul id="list"></ul>
+
+    <a href="/dashboard.html">Back to Dashboard</a>
+
+    <script>
+        async function load() {
+            const response = await fetch('/api/appliances');
+            if (!response.ok) {
+                document.getElementById('message').textContent =
+                    'Please log in first.';
+                return;
+            }
+
+            const items = await response.json();
+            const list = document.getElementById('list');
+            list.replaceChildren();
+
+            items.forEach(a => {
+                const li = document.createElement('li');
+                li.textContent = `${a.applianceName} — ${a.powerRating} W, ` +
+                    `${a.usageHours} hours/day; estimated daily usage: ` +
+                    `${(a.powerRating * a.usageHours / 1000).toFixed(2)} kWh `;
+
+                const del = document.createElement('button');
+                del.textContent = 'Delete';
+                del.onclick = async () => {
+                    await fetch('/api/appliances/' + a.id,
+                                { method: 'DELETE' });
+                    load();
+                };
+
+                const edit = document.createElement('button');
+                edit.textContent = 'Edit';
+                edit.onclick = async () => {
+                    const name = prompt('Appliance name', a.applianceName);
+                    if (name === null || !name.trim()) return;
+                    const power = Number(prompt('Power in watts', a.powerRating));
+                    const hours = Number(prompt('Hours per day', a.usageHours));
+                    if (!Number.isFinite(power) || power <= 0 ||
+                        !Number.isFinite(hours) || hours < 0 || hours > 24) {
+                        alert('Enter valid power and usage hours.');
+                        return;
+                    }
+                    await fetch('/api/appliances/' + a.id, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            applianceName: name,
+                            powerRating: power,
+                            usageHours: hours
+                        })
+                    });
+                    load();
+                };
+
+                li.appendChild(edit);
+                li.appendChild(del);
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById('form').onsubmit = async e => {
+            e.preventDefault();
+            const response = await fetch('/api/appliances', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    applianceName: document.getElementById('name').value,
+                    powerRating: Number(document.getElementById('power').value),
+                    usageHours: Number(document.getElementById('hours').value)
+                })
+            });
+
+            document.getElementById('message').textContent =
+                response.ok ? 'Appliance saved.' :
+                'Could not save. Please log in and try again.';
+
+            if (response.ok) {
+                e.target.reset();
+                load();
+            }
+        };
+
+        load();
+    </script>
+</body>
+</html>

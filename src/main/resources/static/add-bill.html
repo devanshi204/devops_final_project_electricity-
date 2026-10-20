@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Monthly Bill</title>
+</head>
+<body>
+    <h1>Add Monthly Electricity Bill</h1>
+
+    <form action="/save-bill" method="post">
+        <label>Month:</label>
+        <input type="month" name="month" required>
+        <br><br>
+
+        <label>Units Consumed (kWh):</label>
+        <input type="number" name="units" min="0" required>
+        <br><br>
+
+        <label>Bill Amount (₹):</label>
+        <input type="number" name="billAmount" min="0" step="0.01" required>
+        <br><br>
+
+        <button type="submit">Save Bill</button>
+    </form>
+
+    <p><a href="/dashboard.html">Back to Dashboard</a></p>
+</body>
+</html>

@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Usage Analysis</title>
+</head>
+<body>
+    <h1>Electricity Usage Analysis</h1>
+    <p id="summary">Loading analysis...</p>
+    <h2>Appliance consumption</h2>
+    <ul id="appliances"></ul>
+    <h2>Energy-saving suggestions</h2>
+    <ul>
+        <li>Switch off appliances when not in use.</li>
+        <li>Replace inefficient lights with LED bulbs.</li>
+        <li>Reduce air-conditioner usage when possible.</li>
+        <li>Compare your monthly bills to detect unusual increases.</li>
+    </ul>
+    <a href="/dashboard.html">Back to Dashboard</a>
+
+    <script>
+        async function analyse() {
+            const [billResponse, applianceResponse] = await Promise.all([
+                fetch('/api/bills'),
+                fetch('/api/appliances')
+            ]);
+
+            if (!billResponse.ok || !applianceResponse.ok) {
+                document.getElementById('summary').textContent =
+                    'Please log in to view your analysis.';
+                return;
+            }
+
+            const bills = await billResponse.json();
+            const appliances = await applianceResponse.json();
+
+            bills.sort((a, b) => a.month.localeCompare(b.month));
+            let summary = 'No bill records yet. Add monthly bills to compare usage.';
+
+            if (bills.length > 0) {
+                const latest = bills[bills.length - 1];
+                summary = `Latest bill (${latest.month}): ${latest.units} units, ` +
+                    `₹${Number(latest.billAmount).toFixed(2)}.`;
+
+                if (bills.length > 1) {
+                    const previous = bills[bills.length - 2];
+                    const change = latest.units - previous.units;
+                    summary += ` Previous month: ${previous.units} units. ` +
+                        (change > 0
+                            ? `Usage increased by ${change} units.`
+                            : change < 0
+                                ? `Usage decreased by ${Math.abs(change)} units.`
+                                : 'Usage stayed the same.');
+                }
+            }
+
+            document.getElementById('summary').textContent = summary;
+
+            const list = document.getElementById('appliances');
+            list.replaceChildren();
+
+            appliances.forEach(a => {
+                const daily = a.powerRating * a.usageHours / 1000;
+                const li = document.createElement('li');
+                li.textContent = `${a.applianceName}: ${daily.toFixed(2)} kWh/day, ` +
+                    `${(daily * 30).toFixed(2)} kWh/month (estimated).`;
+                list.appendChild(li);
+            });
+
+            if (appliances.length === 0) {
+                list.textContent = 'No appliances added yet.';
+            }
+        }
+
+        analyse();
+    </script>
+</body>
+</html>
