@@ -82,7 +82,7 @@ The application follows a layered architecture:
 Screenshots of the application will be added to this section.
 
 - User Registration and Login
-- <img width="449" height="381" alt="image" src="https://github.com/user-attachments/assets/ffc91c22-1f41-4d94-b4d1-0cd6451232ed" />
+<img width="375" height="377" alt="image" src="https://github.com/user-attachments/assets/ec2b1a02-fc84-4f84-a7f4-2f4ffb8cc51b" />
 
 - Electricity Dashboard
   <img width="956" height="456" alt="image" src="https://github.com/user-attachments/assets/350dcd30-631b-4e9a-8646-3b07461d0a9f" />
