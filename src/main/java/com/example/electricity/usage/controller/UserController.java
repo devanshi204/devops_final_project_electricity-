@@ -1,7 +1,6 @@
-
 package com.example.electricity.usage.controller;
-
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -9,7 +8,6 @@ import com.example.electricity.usage.domain.User;
 import com.example.electricity.usage.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
-
 @Controller
 public class UserController {
 
@@ -18,7 +16,11 @@ public class UserController {
     public UserController(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
-
+    @GetMapping("/logout")
+public String logout(jakarta.servlet.http.HttpSession session) {
+    session.invalidate();
+    return "redirect:/index.html";
+}
     @PostMapping("/signup")
     public String signup(User user) {
         userRepository.save(user);

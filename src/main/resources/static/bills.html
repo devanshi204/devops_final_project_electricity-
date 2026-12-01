@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Bills</title>
+</head>
+<body>
+    <h1>Monthly Electricity Bills</h1>
+
+    <form id="form">
+        <input id="month" type="month" required>
+        <input id="units" type="number" min="0"
+               placeholder="Units (kWh)" required>
+        <input id="amount" type="number" min="0" step="0.01"
+               placeholder="Bill amount" required>
+        <button type="submit">Save Bill</button>
+    </form>
+
+    <p id="message"></p>
+    <ul id="list"></ul>
+    <a href="/dashboard.html">Back to Dashboard</a>
+
+    <script>
+        async function load() {
+            const response = await fetch('/api/bills');
+            const list = document.getElementById('list');
+            list.replaceChildren();
+
+            if (!response.ok) {
+                document.getElementById('message').textContent =
+                    'Please log in first.';
+                return;
+            }
+
+            const bills = await response.json();
+            bills.forEach(b => {
+                const li = document.createElement('li');
+                li.textContent = `${b.month}: ${b.units} units, ` +
+                    `₹${Number(b.billAmount).toFixed(2)} `;
+
+                const edit = document.createElement('button');
+                edit.textContent = 'Edit';
+                edit.onclick = async () => {
+                    const month = prompt('Month (YYYY-MM)', b.month);
+                    if (month === null) return;
+                    const units = Number(prompt('Units consumed', b.units));
+                    const amount = Number(prompt('Bill amount', b.billAmount));
+                    if (!/^\d{4}-\d{2}$/.test(month) ||
+                        !Number.isFinite(units) || units < 0 ||
+                        !Number.isFinite(amount) || amount < 0) {
+                        alert('Enter valid bill details.');
+                        return;
+                    }
+
+                    await fetch('/api/bills/' + b.id, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            month, units, billAmount: amount
+                        })
+                    });
+                    load();
+                };
+
+                const del = document.createElement('button');
+                del.textContent = 'Delete';
+                del.onclick = async () => {
+                    await fetch('/api/bills/' + b.id, { method: 'DELETE' });
+                    load();
+                };
+
+                li.appendChild(edit);
+                li.appendChild(del);
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById('form').onsubmit = async e => {
+            e.preventDefault();
+            const response = await fetch('/api/bills', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    month: document.getElementById('month').value,
+                    units: Number(document.getElementById('units').value),
+                    billAmount: Number(document.getElementById('amount').value)
+                })
+            });
+
+            document.getElementById('message').textContent =
+                response.ok ? 'Bill saved.' : 'Could not save the bill.';
+            if (response.ok) {
+                e.target.reset();
+                load();
+            }
+        };
+
+        load();
+    </script>
+</body>
+</html>
